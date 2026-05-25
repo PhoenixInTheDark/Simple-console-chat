@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:6080:6080"
+    restart: unless-stopped
+
+  console:
+    build: .
+    command: python main.py
+    stdin_open: true
+    tty: true
+    ports:
+      - "127.0.0.1:9999:9999"

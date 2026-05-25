@@ -156,9 +156,28 @@ def server_mode(host: str, port: int):
         print(f"[ОШИБКА ЗАПУСКА СЕРВЕРА] {e}")
         return
 
+    def accept_clients():
+        while True:
+            try:
+                client_sock, addr = server_sock.accept()
+            except OSError:
+                break
+            except Exception as e:
+                print(f"[Ошибка приёма подключения: {e}]")
+                break
+
+            threading.Thread(
+                target=handle_incoming_client,
+                args=(client_sock, addr),
+                daemon=True,
+            ).start()
+
+    threading.Thread(target=accept_clients, daemon=True).start()
+
     # Сервер сам подключается к себе как клиент
     print("[Сервер подключается к себе как клиент...]")
-    client_mode(host, port)   # блокирует, пока пользователь не выйдет
+    client_host = "127.0.0.1" if host in {"0.0.0.0", ""} else host
+    client_mode(client_host, port)   # блокирует, пока пользователь не выйдет
 
     # После выхода клиента → останавливаем сервер
     print("[Остановка сервера...]")
